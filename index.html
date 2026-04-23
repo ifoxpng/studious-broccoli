@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>粮仓里的数学秘密 - 圆锥体积习题检测</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            padding: 20px;
+            max-width: 860px;
+            margin: 0 auto;
+            padding-bottom: 60px;
+        }
+
+        .card {
+            background: #fff;
+            padding: 24px;
+            border-radius: 14px;
+            margin: 16px 0;
+            box-shadow: 0 3px 14px rgba(0,0,0,0.06);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 24px;
+            white-space: nowrap;
+        }
+
+        h2 {
+            font-size: 20px;
+            color: #2d3748;
+            margin: 22px 0 14px;
+            border-left: 4px solid #4299e1;
+            padding-left: 10px;
+        }
+
+        h3 {
+            font-size: 17px;
+            margin: 16px 0 10px;
+            color: #2d3748;
+        }
+
+        .student-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: nowrap;
+        }
+
+        .student-info .item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .student-info input,
+        .student-info select {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .question {
+            margin: 14px 0;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin: 8px 0 18px 10px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+        }
+
+        input[type="radio"] {
+            width: 17px;
+            height: 17px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 11px;
+            margin: 8px 0 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-submit {
+            background: #4299e1;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: #3182ce;
+        }
+
+        .btn-clear {
+            background: #a0aec0;
+            color: white;
+        }
+
+        .btn-clear:hover {
+            background: #718096;
+        }
+
+        .result {
+            padding: 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .success { background: #f0fff4; color: #22543d; }
+        .warning { background: #fffceb; color: #744210; }
+        .danger  { background: #fff5f5; color: #742a2a; }
+
+        .analysis-box {
+            background: #f8f9fa;
+            padding: 18px;
+            border-radius: 10px;
+            margin: 12px 0;
+            line-height: 1.6;
+        }
+
+        .analysis-item {
+            margin: 9px 0;
+            padding-left: 10px;
+            border-left: 3px solid #4299e1;
+        }
+
+        .chart-box {
+            height: 290px;
+            margin: 20px 0;
+        }
+
+        .detail-item {
+            padding: 11px 15px;
+            border-radius: 8px;
+            margin: 9px 0;
+            font-size: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .detail-correct {
+            background: #f0fff4;
+            border: 1px solid #9ae6b4;
+        }
+
+        .detail-wrong {
+            background: #fff5f5;
+            border: 1px solid #fc8181;
+        }
+
+        .ai-float {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            width: 360px;
+            height: 700px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 5px 22px rgba(0,0,0,0.11);
+            padding: 0;
+            overflow: hidden;
+            z-index: 999;
+        }
+
+        .ai-float h2 {
+            padding: 16px;
+            margin: 0;
+            background: #4299e1;
+            color: white;
+            text-align: center;
+        }
+
+        .ai-float iframe {
+            width: 100%;
+            height: calc(100% - 60px);
+            border: none;
+        }
+
+        math {
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        @media (max-width: 1250px) {
+            .ai-float {
+                position: relative;
+                width: 100%;
+                height: 600px;
+                top: auto;
+                right: auto;
+                margin: 20px 0;
+            }
+            body {
+                max-width: 94%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 标题已修改 -->
+    <h1>📐 粮仓里的数学秘密——圆锥的体积习题智能检测平台</h1>
+
+    <div class="card">
+        <!-- 学生姓名不换行 -->
+        <div class="student-info">
+            <div class="item">
+                <label>学生姓名：</label>
+                <input type="text" id="studentName" placeholder="请输入姓名" required>
+            </div>
+            <div class="item">
+                <label>所在班级：</label>
+                <select id="className">
+                    <option value="1班">1班</option>
+                    <option value="2班">2班</option>
+                    <option value="3班">3班</option>
+                    <option value="4班">4班</option>
+                </select>
+            </div>
+        </div>
+
+        <h2>一、选择题</h2>
+        <div class="question">1. 圆锥的体积公式是（）</div>
+        <div class="options">
+        <div class="option-item">
+            <input type="radio" name="q1" value="A">
+            A. V = Sh
+        </div>
+        <div class="option-item">
+            <input type="radio" name="q1" value="B">
+            B. V = <span style="display: inline-block; text-align: center; vertical-align: middle;">
+            <span style="display: block; border-bottom: 1px solid black; padding: 0 3px;">1</span>
+            <span style="display: block; padding: 0 3px;">3</span>
+            </span>Sh
+        </div>
+        <div class="option-item">
+            <input type="radio" name="q1" value="C">
+            C. V = 3Sh
+        </div>
+        <div class="option-item">
+            <input type="radio" name="q1" value="D">
+            D. V = <span style="display: inline-block; text-align: center; vertical-align: middle;">
+            <span style="display: block; border-bottom: 1px solid black; padding: 0 3px;">1</span>
+            <span style="display: block; padding: 0 3px;">2</span>
+            </span>Sh
+        </div>
+        </div>
+        <div class="question">2. 圆锥底面积15cm²，高6cm，体积是（）cm³</div>
+        <div class="options">
+            <div class="option-item"><input type="radio" name="q2" value="A"> A. 30</div>
+            <div class="option-item"><input type="radio" name="q2" value="B"> B. 90</div>
+            <div class="option-item"><input type="radio" name="q2" value="C"> C. 45</div>
+            <div class="option-item"><input type="radio" name="q2" value="D"> D. 60</div>
+        </div>
+
+        <div class="question">3. 圆柱削成最大圆锥，削去部分占圆柱体积的（）</div>
+        <div class="options">
+            <div class="option-item"><input type="radio" name="q3" value="A"> A. <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mn>1</mn><mn>3</mn></mfrac></math></div>
+            <div class="option-item"><input type="radio" name="q3" value="B"> B. <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mn>2</mn><mn>3</mn></mfrac></math></div>
+            <div class="option-item"><input type="radio" name="q3" value="C"> C. 3倍</div>
+            <div class="option-item"><input type="radio" name="q3" value="D"> D. 2倍</div>
+        </div>
+
+        <h2>二、填空题</h2>
+        <div class="question">1. 等底等高，圆柱体积比圆锥多（______）倍。</div>
+        <input type="text" id="q4">
+
+        <div class="question">2. 圆锥半径2cm，高3cm，体积（______）cm³。</div>
+        <input type="text" id="q5">
+
+        <div class="question">3. 圆锥体积18m³，等底等高圆柱体积（______）m³。</div>
+        <input type="text" id="q6">
+
+        <h2>三、应用题</h2>
+        <div class="question">1. 圆锥形沙堆，半径3m，高2m，体积是多少？</div>
+        <input type="text" id="q7">
+
+        <div class="question">2. 漏斗直径6cm，高10cm，容积多少毫升？</div>
+        <input type="text" id="q8">
+
+        <div class="btn-group">
+            <button class="btn-submit" onclick="checkAnswer()">提交并查看学情分析</button>
+            <button class="btn-clear" onclick="clearAll()">清空所有答案</button>
+        </div>
+    </div>
+
+    <div id="resultArea" style="display:none;">
+        <div class="card">
+            <h2>📊 学情分析总报告</h2>
+            <div id="scoreResult" class="result"></div>
+            <h3>✅ 答题详情</h3>
+            <div id="detailList"></div>
+            <h3>🔍 错题知识点分析</h3>
+            <div class="analysis-box" id="analysis"></div>
+            <h3>📈 整体掌握情况</h3>
+            <div class="chart-box"><canvas id="chart"></canvas></div>
+            <h3>📌 整体提升方案</h3>
+            <div class="analysis-box" id="suggestion"></div>
+        </div>
+    </div>
+
+    <div class="ai-float">
+        <h2>🤖 松果小松鼠 · 数学助手</h2>
+        <iframe src="https://www.coze.cn/store/agent/7630701898416947246?bot_id=true&bid=6jppceq1c6012"></iframe>
+    </div>
+
+    <script>
+const answers = {
+    q1: "B", q2: "A", q3: "B",
+    q4: "2", q5: "12.56", q6: "54",
+    q7: "18.84", q8: "94.2"
+};
+
+const analysisText = {
+    q1: "圆锥体积公式记忆不牢固，需牢记 <math xmlns='http://www.w3.org/1998/Math/MathML'><mi>V</mi><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mi>S</mi><mi>h</mi></math>。",
+    q2: "圆锥体积计算错误，需加强公式代入与简单计算。",
+    q3: "圆柱与圆锥体积关系理解不清，削去部分为圆柱的 <math xmlns='http://www.w3.org/1998/Math/MathML'><mfrac><mn>2</mn><mn>3</mn></mfrac></math>。",
+    q4: "倍数关系理解错误，圆柱体积是圆锥3倍，多2倍。",
+    q5: "圆锥体积计算失误，注意半径平方与π的运算。",
+    q6: "等底等高体积关系掌握不牢，圆柱体积是圆锥3倍。",
+    q7: "应用题公式运用不熟练，需多练习圆锥实际问题。",
+    q8: "直径转半径、单位换算或计算粗心，需仔细审题。"
+};
+
+const qNames = [
+    "选择题1", "选择题2", "选择题3",
+    "填空题1", "填空题2", "填空题3",
+    "应用题1", "应用题2"
+];
+
+function getSelectedRadio(name) {
+    const list = document.getElementsByName(name);
+    for (let e of list) if (e.checked) return e.value;
+    return "";
+}
+
+function clearAll() {
+    document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+    document.querySelectorAll('input[type="text"]').forEach(t => t.value = "");
+    document.getElementById("resultArea").style.display = "none";
+    alert("已清空所有答案！");
+}
+
+function checkAnswer() {
+    const studentName = document.getElementById("studentName").value.trim();
+    const className = document.getElementById("className").value;
+    if (!studentName) { alert("请先填写学生姓名！"); return; }
+
+    const user = {
+        q1: getSelectedRadio("q1"), q2: getSelectedRadio("q2"), q3: getSelectedRadio("q3"),
+        q4: document.getElementById("q4").value.trim(),
+        q5: document.getElementById("q5").value.trim(),
+        q6: document.getElementById("q6").value.trim(),
+        q7: document.getElementById("q7").value.trim(),
+        q8: document.getElementById("q8").value.trim()
+    };
+
+    let correct = 0, total = 8;
+    let wrongItems = [], wrongList = [], detailHtml = "";
+    let wrongChoice = 0, wrongBlank = 0, wrongApply = 0;
+
+    for (let i = 1; i <= total; i++) {
+        const id = "q"+i;
+        const ok = user[id] === answers[id];
+        if (ok) {
+            correct++;
+        } else {
+            wrongItems.push({name:qNames[i-1],tip:analysisText[id]});
+            wrongList.push(i-1);
+            if(i<=3) wrongChoice++;
+            else if(i<=6) wrongBlank++;
+            else wrongApply++;
+        }
+        const cls = ok ? "detail-correct" : "detail-wrong";
+        detailHtml += `<div class="${cls} detail-item"><span>${qNames[i-1]}</span><span>${ok?"✔正确":"✘错误"} 答案：${answers[id]}</span></div>`;
+    }
+
+    const accuracy = (correct/total*100).toFixed(0);
+    document.getElementById("scoreResult").innerHTML = `学生：${studentName}（${className}） 正确率：${accuracy}%  答对：${correct}/${total}题`;
+
+    let analysisHtml = wrongItems.length === 0 ? "✅ 全部正确！" : wrongItems.map(i=>`<div class="analysis-item">${i.name}：${i.tip}</div>`).join('');
+    document.getElementById("analysis").innerHTML = analysisHtml;
+
+    let level, sug;
+    if(accuracy >= 90){
+        level = "🌟 优秀";
+        sug = `🌟 综合评价：本次测评达到优秀水平，你对圆锥体积单元的知识掌握非常扎实！从答题情况来看，你能够准确记忆圆锥体积公式，熟练进行公式代入计算，对圆柱与圆锥等底等高的体积关系理解透彻，应用题能够正确分析条件、规范列式，计算稳定、审题细致，展现出良好的数学思维与学习习惯。你已经具备扎实的基础知识和较强的应用能力，建议继续保持严谨的做题态度，适当接触综合性更强、步骤更复杂的拓展题型，锻炼空间想象能力与逻辑推理能力，进一步提升思维的灵活性与深度，持续保持优秀水平。`;
+    }else if(accuracy >= 70){
+        level = "📘 良好";
+        let tip = "";
+        if(wrongChoice >= 2) tip += "选择题概念理解不够扎实，需加强公式与体积关系记忆；";
+        if(wrongBlank >= 2) tip += "填空题计算与公式运用容易出错，需强化基础计算练习；";
+        if(wrongApply >= 1) tip += "应用题审题与步骤不够规范，需加强单位换算与步骤书写；";
+        
+        sug = `📘 综合评价：本次测评达到良好水平，你已经掌握圆锥体积的核心知识，但仍存在部分薄弱环节。${tip}你对公式有基本认知，但在计算准确性、审题细致度、公式灵活运用等方面仍有提升空间。建议你系统梳理圆柱与圆锥的体积关系，重点巩固等底等高条件下的体积倍数规律，每天坚持3—5道基础计算题，提升计算稳定性；做题时圈画关键条件，规范书写解题步骤，及时整理错题并复盘同类题型，通过持续练习夯实基础，稳步提升解题能力与正确率。`;
+    }else if(accuracy >= 60){
+        level = "⚠️ 及格";
+        sug = `⚠️ 综合评价：本次测评处于及格水平，你对圆锥体积单元的知识有初步了解，但基础仍不够扎实，知识漏洞较为明显。从错题分布看，你在公式记忆、体积计算、等底等高关系理解、应用题解题步骤等方面均需要加强。建议你从最基础的知识点重新梳理，熟练背诵并理解圆锥体积公式，牢记圆柱体积是等底等高圆锥的3倍；每天进行基础计算训练，重点练习半径、直径转换与单位换算，养成认真审题、规范列式的习惯；建立错题本，反复练习同类易错题型，逐步夯实基础，提升知识掌握程度与解题正确率。`;
+    }else{
+        level = "🔧 需加强";
+        sug = `🔧 综合评价：本次测评未达到及格线，说明你对圆锥体积单元的核心知识掌握存在明显不足，公式记忆模糊、计算能力薄弱、解题方法欠缺。你在体积公式、等底等高关系、基本计算、应用题分析等方面均存在较大漏洞，学习基础较为薄弱。建议你重新系统学习本单元内容，从公式推导开始理解知识本质，每天坚持基础题训练，先掌握简单计算，再逐步过渡到填空与应用题；做题时放慢速度、认真书写，遇到问题及时请教老师或同学；坚持每天专项练习，从基础题开始逐步突破，只要踏实努力、坚持练习，一定能明显提升学习效果。`;
+    }
+    document.getElementById("suggestion").innerHTML = sug;
+
+let recHtml = "";
+if (accuracy < 70) {
+    recHtml = `
+<br><h3>🎯 推荐练习：基础练习题</h3>
+<div class="analysis-box" style="white-space: pre-line; line-height: 1.9;">
+一、选择题
+1. 圆锥的体积公式是（）
+A. V=Sh　　B. V=<math xmlns='http://www.w3.org/1998/Math/MathML'><mfrac><mn>1</mn><mn>3</mn></mfrac></math>Sh　　C. V=2Sh　　D. V=<math xmlns='http://www.w3.org/1998/Math/MathML'><mfrac><mn>1</mn><mn>2</mn></mfrac></math>Sh
+
+2. 一个圆锥底面积是9平方厘米，高是3厘米，体积是（）立方厘米
+A. 9　　B. 27　　C. 81　　D. 18
+
+3. 等底等高的圆柱和圆锥，圆柱体积是圆锥体积的（）倍
+A. <math xmlns='http://www.w3.org/1998/Math/MathML'><mfrac><mn>1</mn><mn>3</mn></mfrac></math>　　B. 3　　C. <math xmlns='http://www.w3.org/1998/Math/MathML'><mfrac><mn>1</mn><mn>2</mn></mfrac></math>　　D. 2
+
+4. 求圆锥体积必须知道的条件是（）
+A. 底面半径　　B. 底面周长　　C. 底面积和高　　D. 底面直径
+
+5. 一个圆锥体积是12立方分米，与它等底等高的圆柱体积是（）立方分米
+A. 4　　B. 12　　C. 36　　D. 24
+
+二、填空题
+6. 一个圆锥的底面积是15平方分米，高是6分米，体积是（）立方分米。
+
+7. 圆锥的底面是一个（），侧面是一个（）面。
+
+8. 一个圆锥高不变，底面积扩大到原来的2倍，体积扩大到原来的（）倍。
+
+9. 把一个圆柱削成最大的圆锥，圆锥体积是圆柱的（）。
+
+10. 一个圆锥体积是21立方米，底面积是7平方米，高是（）米。
+
+三、应用题
+11. 一个圆锥形零件，底面积12平方厘米，高5厘米，体积是多少？
+
+12. 圆锥形容器，底面半径3厘米，高10厘米，容积是多少毫升？
+
+13. 等底等高圆柱圆锥，圆锥体积10立方厘米，圆柱体积是多少？
+
+14. 圆锥高8米，体积48立方米，底面积是多少？
+
+15. 圆锥形沙堆，高3米，底面积15平方米，沙重多少吨？
+
+--------------------------------------------------
+答案：1.B　　2.A　　3.B　　4.C　　5.C　　6.30　　7.圆，曲　　8.2　　9.<math xmlns='http://www.w3.org/1998/Math/MathML'><mfrac><mn>1</mn><mn>3</mn></mfrac></math>　　10.9　　11.20　　12.94.2　　13.30　　14.18　　15.90
+💡 有不会的题目可以问右侧的小松鼠哦！
+</div>`;
+
+} else if (accuracy < 90) {
+    recHtml = `
+<br><h3>🎯 推荐练习：中等练习题</h3>
+<div class="analysis-box" style="white-space: pre-line; line-height: 1.9;">
+一、选择题
+1. 圆锥底面直径4厘米，高6厘米，体积是（）立方厘米
+A. 25.12　　B. 50.24　　C. 75.36　　D. 100.48
+
+2. 圆锥圆柱体积相等、底面积相等，圆锥高12厘米，圆柱高是（）厘米
+A. 4　　B. 12　　C. 36　　D. 24
+
+3. 圆锥底面周长18.84分米，高5分米，底面积是（）平方分米
+A. 28.26　　B. 18.84　　C. 9.42　　D. 56.52
+
+4. 圆锥高扩大3倍，底面积不变，体积（）
+A. 扩大3倍　　B. 缩小<math xmlns='http://www.w3.org/1998/Math/MathML'><mfrac><mn>1</mn><mn>3</mn></mfrac></math>　　C. 扩大9倍　　D. 不变
+
+5. 圆柱圆锥体积、高相等，圆柱底面积9平方厘米，圆锥底面积是（）
+A. 3　　B. 9　　C. 27　　D. 18
+
+二、填空题
+6. 圆锥底面半径4厘米，高3厘米，体积是（）立方厘米。
+
+7. 圆锥体积36立方厘米，底面积12平方厘米，高是（）厘米。
+
+8. 圆锥底面半径扩大2倍，高不变，体积扩大（）倍。
+
+9. 圆锥形小麦堆，体积45立方米，底面积15平方米，高是（）米。
+
+10. 圆柱削最大圆锥，削去部分体积是圆柱的（）。
+
+三、应用题
+11. 圆锥形沙堆，底面周长25.12米，高3米，体积是多少？
+
+12. 圆锥装满水27立方厘米，倒入等底等高圆柱，水面高多少？
+
+13. 圆锥形钢坯熔铸成圆柱，圆柱高是多少？
+
+14. 等底等高圆柱圆锥体积差40立方分米，圆锥体积是多少？
+
+15. 圆锥形漏斗，直径10厘米，高15厘米，容积是多少毫升？
+
+--------------------------------------------------
+答案：1.A　　2.A　　3.A　　4.A　　5.C　　6.50.24　　7.9　　8.4　　9.9　　10.<math xmlns='http://www.w3.org/1998/Math/MathML'><mfrac><mn>2</mn><mn>3</mn></mfrac></math>　　11.50.24　　12.3　　13.5　　14.20　　15.392.5
+💡 有不会的题目可以问右侧的小松鼠哦！
+</div>`;
+
+} else {
+    recHtml = `
+<br><h3>🎯 推荐练习：拔高练习题</h3>
+<div class="analysis-box" style="white-space: pre-line; line-height: 1.9;">
+一、选择题
+1. 圆锥高缩小到原来的<math xmlns='http://www.w3.org/1998/Math/MathML'><mfrac><mn>1</mn><mn>3</mn></mfrac></math>，半径扩大3倍，体积（）
+A. 不变　　B. 扩大3倍　　C. 缩小<math xmlns='http://www.w3.org/1998/Math/MathML'><mfrac><mn>1</mn><mn>3</mn></mfrac></math>　　D. 扩大9倍
+
+2. 正方体棱长6厘米削成最大圆锥，体积是（）立方厘米
+A. 56.52　　B. 169.56　　C. 678.24　　D. 226.08
+
+3. 圆柱圆锥体积比3:2，底面积比2:3，高的比是（）
+A. 1:2　　B. 3:4　　C. 2:3　　D. 4:3
+
+4. 圆锥沿高切开，表面积增加36平方厘米，高6厘米，体积是（）立方厘米
+A. 56.52　　B. 113.04　　C. 169.56　　D. 226.08
+
+5. 圆锥形容器高18厘米，装满水倒入等底圆柱，水面高（）厘米
+A. 6　　B. 12　　C. 18　　D. 54
+
+二、填空题
+6. 圆锥底面周长31.4厘米，高12厘米，体积是（）立方厘米。
+
+7. 圆柱圆锥体积相等，高比2:3，圆柱底面积12平方厘米，圆锥底面积（）平方厘米。
+
+8. 圆锥截去小圆锥，剩下体积是原来的<math xmlns='http://www.w3.org/1998/Math/MathML'><mfrac><mn>7</mn><mn>8</mn></mfrac></math>，高比是（）。
+
+9. 圆锥形沙堆体积60立方米，铺路厚2厘米，能铺（）米。
+
+10. 圆锥高增加3厘米，体积增加94.2立方厘米，底面积是（）平方厘米。
+
+三、应用题
+11. 圆锥形稻谷堆，半径2米，高1.5米，稻谷重多少千克？
+
+12. 圆锥形铁块浸没圆柱容器，圆锥体积是多少？
+
+13. 等底等高体积和72立方分米，圆柱和圆锥体积各是多少？
+
+14. 圆锥浸没水面上升2厘米，圆锥高是多少？
+
+15. 圆锥形铁块熔铸成圆柱，圆柱高是多少？
+
+--------------------------------------------------
+答案：1.B　　2.A　　3.B　　4.A　　5.A　　6.314　　7.24　　8.1:2　　9.50　　10.94.2　　11.10362　　12.157　　13.54、18　　14.24　　15.1
+💡 有不会的题目可以问右侧的小松鼠哦！
+</div>`;
+}
+
+document.getElementById("suggestion").innerHTML += recHtml;
+
+    document.getElementById("detailList").innerHTML = detailHtml;
+    document.getElementById("resultArea").style.display = "block";
+
+    new Chart(document.getElementById('chart').getContext('2d'),{
+        type:'pie',
+        data:{labels:['正确','错误'],datasets:[{data:[correct,total-correct],backgroundColor:['#48bb78','#fc8181']}]}
+    });
+
+    const record = {
+        name:studentName, class:className, score:correct, accuracy:accuracy+"%", wrongIds:wrongList, time:new Date().toLocaleString()
+    };
+    let records = JSON.parse(localStorage.getItem("exam_records"))||[];
+    records.push(record);
+    localStorage.setItem("exam_records",JSON.stringify(records));
+}
+</script>
+</body>
+</html>

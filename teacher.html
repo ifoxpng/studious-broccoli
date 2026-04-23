@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>教师后台管理</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{box-sizing:border-box;font-family:"Microsoft YaHei"}
+body{background:#f5f7fa;margin:0;padding:20px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.card{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 10px #0000000b;margin-bottom:20px}
+h1,h2,h3{color:#2d3748}
+table{width:100%;border-collapse:collapse;margin:10px 0}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #eee}
+th{background:#f7fafc}
+.btn{padding:8px 14px;background:#4299e1;color:white;border:none;border-radius:6px;cursor:pointer;margin-right:6px}
+.btn-red{background:#fc8181}
+.btn-green{background:#48bb78}
+.chart-box{height:280px;margin:10px 0}
+.logout{background:#a0aec0}
+.class-stats{margin:10px 0;padding:10px;background:#f8f9fa;border-radius:8px}
+
+/* 图表 + 错误统计 左右布局 */
+.chart-row{display:flex;align-items:center;gap:20px;}
+.chart-left{flex:1;}
+.chart-right{width:280px;padding-left:10px;border-left:1px solid #eee;}
+
+.question-manager {
+    background: #f8f9fa;
+    padding: 16px;
+    border-radius: 10px;
+    margin: 15px 0;
+}
+.question-section {
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e2e8f0;
+}
+.question-section:last-child { border-bottom: none; margin-bottom: 0; }
+.question-item {
+    background: white;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.question-input {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+}
+.add-question-box {
+    background: #e8f4f8;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+}
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; margin-bottom: 5px; font-weight: 500; }
+.form-group select, .form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>📊 习题平台教师后台</h1>
+  <div>
+    <button class="btn" onclick="location.href='index.html'">返回学生端</button>
+    <button class="btn logout" onclick="logout()">退出登录</button>
+  </div>
+</div>
+
+<!-- 班级概览 → 现在是：各班平均分柱状图 -->
+<div class="card">
+  <h2>🏫 各班成绩概览（平均分）</h2>
+  <div id="overview"></div>
+  <div class="chart-box"><canvas id="chartClassAvg"></canvas></div>
+</div>
+
+<!-- 学生记录 -->
+<div class="card">
+  <h2>👨‍🎓 学生答题记录</h2>
+  <button class="btn btn-red" onclick="clearRecords()">清空所有记录</button>
+  <table>
+    <thead>
+      <tr><th>序号</th><th>班级</th><th>姓名</th><th>得分</th><th>正确率</th><th>答题时间</th><th>错题</th></tr>
+    </thead>
+    <tbody id="recordList"></tbody>
+  </table>
+</div>
+
+<!-- 每题错误率 → 图表在左，统计在右 -->
+<div class="card">
+  <h2>📉 每题错误率统计</h2>
+  <div class="chart-row">
+    <div class="chart-left">
+      <div class="chart-box"><canvas id="chartWrong"></canvas></div>
+    </div>
+    <div class="chart-right" id="qAnalysis" style="line-height:1.8;"></div>
+  </div>
+</div>
+
+<!-- 题目管理（可增删改） -->
+<div class="card">
+  <h2>📚 题目管理（可编辑/新增/删除）</h2>
+  <div class="add-question-box">
+    <h3>➕ 新增题目</h3>
+    <div class="form-group">
+      <label>题目类型：</label>
+      <select id="newQType">
+        <option value="choice">选择题</option>
+        <option value="blank">填空题</option>
+        <option value="answer">应用题</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>题目内容：</label>
+      <textarea id="newQContent" rows="3"></textarea>
+    </div>
+    <div class="form-group" id="newQOptionsGroup" style="display:none;">
+      <label>选项（A/B/C/D 一行一个）：</label>
+      <textarea id="newQOptions" rows="3"></textarea>
+    </div>
+    <div class="form-group">
+      <label>正确答案：</label>
+      <input type="text" id="newQAnswer" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ddd;">
+    </div>
+    <button class="btn btn-green" onclick="addNewQuestion()">新增题目</button>
+  </div>
+  <div id="questionManager" class="question-manager"></div>
+</div>
+
+<script>
+// 登录验证
+if (localStorage.getItem("teacher_login") !== "ok") {
+  alert("请先登录");
+  location.href = "login.html";
+}
+
+function logout() {
+  localStorage.removeItem("teacher_login");
+  location.href = "login.html";
+}
+
+// ===================== 题库（可持久化） =====================
+let questionBank = JSON.parse(localStorage.getItem("question_bank")) || [
+  { id: 1, type: "choice", content: "圆锥的体积公式是（）", options: ["A. V=Sh", "B. V=1/3Sh", "C. V=3Sh", "D. V=1/2Sh"], answer: "B" },
+  { id: 2, type: "choice", content: "圆锥底面积15cm²，高6cm，体积是（）cm³", options: ["A. 30", "B. 90", "C. 45", "D. 60"], answer: "A" },
+  { id: 3, type: "choice", content: "圆柱削成最大圆锥，削去部分占圆柱体积的（）", options: ["A. 1/3", "B. 2/3", "C. 3倍", "D. 2倍"], answer: "B" },
+  { id: 4, type: "blank", content: "等底等高，圆柱体积比圆锥多（______）倍。", answer: "2" },
+  { id: 5, type: "blank", content: "圆锥半径2cm，高3cm，体积（______）cm³。", answer: "12.56" },
+  { id: 6, type: "blank", content: "圆锥体积18m³，等底等高圆柱体积（______）m³。", answer: "54" },
+  { id: 7, type: "answer", content: "圆锥形沙堆，半径3m，高2m，体积是多少？", answer: "18.84" },
+  { id: 8, type: "answer", content: "漏斗直径6cm，高10cm，容积多少毫升？", answer: "94.2" }
+];
+
+const qNames = [
+  "选择题1：圆锥体积公式",
+  "选择题2：圆锥体积计算",
+  "选择题3：圆柱削圆锥",
+  "填空题1：体积倍数",
+  "填空题2：半径求体积",
+  "填空题3：等底等高关系",
+  "应用题1：沙堆体积",
+  "应用题2：漏斗容积"
+];
+
+function saveBank() {
+  localStorage.setItem("question_bank", JSON.stringify(questionBank));
+  loadQuestionManager();
+}
+
+// ===================== 题目管理界面 =====================
+function loadQuestionManager() {
+  const manager = document.getElementById("questionManager");
+  const choices = questionBank.filter(q => q.type === "choice");
+  const blanks = questionBank.filter(q => q.type === "blank");
+  const answers = questionBank.filter(q => q.type === "answer");
+
+  let html = "";
+  html += `<div class="question-section"><h3>选择题（${choices.length}题）</h3>`;
+  choices.forEach(q => {
+    html += `
+      <div class="question-item">
+        <input class="question-input" value="${q.content}" onchange="updateQuestion(${q.id},'content',this.value)">
+        <button class="btn" onclick="editOptions(${q.id})">编辑选项</button>
+        <button class="btn btn-red" onclick="deleteQuestion(${q.id})">删除</button>
+      </div>`;
+  });
+  html += `</div>`;
+
+  html += `<div class="question-section"><h3>填空题（${blanks.length}题）</h3>`;
+  blanks.forEach(q => {
+    html += `
+      <div class="question-item">
+        <input class="question-input" value="${q.content}" onchange="updateQuestion(${q.id},'content',this.value)">
+        <button class="btn btn-red" onclick="deleteQuestion(${q.id})">删除</button>
+      </div>`;
+  });
+  html += `</div>`;
+
+  html += `<div class="question-section"><h3>应用题（${answers.length}题）</h3>`;
+  answers.forEach(q => {
+    html += `
+      <div class="question-item">
+        <input class="question-input" value="${q.content}" onchange="updateQuestion(${q.id},'content',this.value)">
+        <button class="btn btn-red" onclick="deleteQuestion(${q.id})">删除</button>
+      </div>`;
+  });
+  html += `</div>`;
+
+  manager.innerHTML = html;
+}
+
+function updateQuestion(id, field, value) {
+  const item = questionBank.find(q => q.id === id);
+  if (item) item[field] = value;
+  saveBank();
+}
+
+function editOptions(id) {
+  const q = questionBank.find(q => q.id === id);
+  if (!q) return;
+  const val = prompt("编辑选项（一行一个）", q.options?.join("\n"));
+  if (val) q.options = val.split("\n").map(x => x.trim());
+  saveBank();
+}
+
+function deleteQuestion(id) {
+  if (!confirm("确定删除？")) return;
+  questionBank = questionBank.filter(q => q.id !== id);
+  saveBank();
+}
+
+document.getElementById("newQType").addEventListener("change", function () {
+  document.getElementById("newQOptionsGroup").style.display = this.value === "choice" ? "block" : "none";
+});
+
+function addNewQuestion() {
+  const type = document.getElementById("newQType").value;
+  const content = document.getElementById("newQContent").value.trim();
+  const answer = document.getElementById("newQAnswer").value.trim();
+  if (!content || !answer) return alert("请填写完整");
+
+  const newQ = {
+    id: Date.now(),
+    type,
+    content,
+    answer
+  };
+
+  if (type === "choice") {
+    const opts = document.getElementById("newQOptions").value.trim();
+    if (!opts) return alert("请填写选项");
+    newQ.options = opts.split("\n").map(x => x.trim());
+  }
+
+  questionBank.push(newQ);
+  saveBank();
+  alert("新增成功！");
+  document.getElementById("newQContent").value = "";
+  document.getElementById("newQOptions").value = "";
+  document.getElementById("newQAnswer").value = "";
+}
+
+// ===================== 统计加载 =====================
+function load() {
+  let records = JSON.parse(localStorage.getItem("exam_records")) || [];
+  let total = records.length;
+  let wrongCount = [0, 0, 0, 0, 0, 0, 0, 0];
+  
+  // 班级统计
+  let classMap = {};
+  records.forEach(r => {
+    (r.wrongIds || []).forEach(q => { if (q >= 0 && q < 8) wrongCount[q]++; });
+    if (!classMap[r.class]) classMap[r.class] = { count: 0, sum: 0 };
+    classMap[r.class].count++;
+    classMap[r.class].sum += r.score;
+  });
+
+  // 生成班级图表数据
+  let classLabels = [];
+  let classAvgData = [];
+  let classHtml = "";
+  for (let c in classMap) {
+    let cavg = (classMap[c].sum / classMap[c].count).toFixed(1);
+    classLabels.push(c);
+    classAvgData.push(cavg);
+    classHtml += `<div class="class-stats">${c}：${classMap[c].count}人，平均分 ${cavg}/8</div>`;
+  }
+
+  // 概览
+  document.getElementById("overview").innerHTML = `
+    总参与：${total} 人<br>
+    <strong>各班平均分：</strong><br>${classHtml}
+  `;
+
+  // ——★ 班级平均分柱状图 ★——
+  new Chart(document.getElementById("chartClassAvg").getContext("2d"), {
+    type: "bar",
+    data: {
+      labels: classLabels,
+      datasets: [{
+        label: "各班平均分",
+        data: classAvgData,
+        backgroundColor: ["#48bb78","#4299e1","#f6ad55","#fc8181"],
+        borderWidth:1
+      }]
+    },
+    options: {
+      scales: { y: { max:8, beginAtZero:true }},
+      plugins: { legend: { display: true }}
+    }
+  });
+
+  // 每题错误率图表
+  new Chart(document.getElementById("chartWrong").getContext("2d"), {
+    type: "bar",
+    data: {
+      labels: ["第1题","第2题","第3题","第4题","第5题","第6题","第7题","第8题"],
+      datasets: [{ data: wrongCount, backgroundColor: "#fc8181" }]
+    },
+    options: { plugins: { legend: { display: false }}}
+  });
+
+  // 错误统计（右侧）
+  let ana = "";
+  for (let i=0;i<8;i++) {
+    let rate = total > 0 ? ((wrongCount[i]/total)*100).toFixed(0) : 0;
+    ana += `<div>第${i+1}题：错 ${wrongCount[i]} 人（${rate}%）</div>`;
+  }
+  document.getElementById("qAnalysis").innerHTML = ana;
+
+  // 学生列表
+  let html = "";
+  records.forEach((r,i)=>{
+    html += `<tr>
+      <td>${i+1}</td>
+      <td>${r.class||'未知'}</td>
+      <td>${r.name}</td>
+      <td>${r.score}/8</td>
+      <td>${r.accuracy}</td>
+      <td>${r.time}</td>
+      <td>${(r.wrongIds||[]).map(x=>x+1).join(',') || '全对'}</td>
+    </tr>`;
+  });
+  document.getElementById("recordList").innerHTML = html;
+}
+
+function clearRecords() {
+  if (confirm("确定清空所有学生记录？")) {
+    localStorage.removeItem("exam_records");
+    load();
+  }
+}
+
+window.onload = function () {
+  load();
+  loadQuestionManager();
+};
+</script>
+</body>
+</html>
